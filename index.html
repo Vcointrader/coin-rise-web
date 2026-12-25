@@ -1,25 +1,227 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Coin Rise Clicker</title>
-<meta name="description" content="Coin Rise Clicker: a crypto-miner clicker game for Android. Tap rising coins, claim mine sites on a shared world map and battle other players in the Arena.">
+<meta name="description" content="Coin Rise Clicker: a crypto-miner clicker game for Android. Tap rising coins, build a mining empire on a shared world map and battle other players in the Arena.">
+<meta property="og:title" content="Coin Rise Clicker">
+<meta property="og:description" content="Tap. Mine. Conquer the map. A crypto-miner clicker game for Android.">
+<meta property="og:image" content="https://vcointrader.github.io/coin-rise-web/icon.png">
+<link rel="icon" href="icon.png">
 <style>
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;max-width:720px;margin:0 auto;padding:32px 16px;color:#e6e9f2;background:#0b1020;text-align:center}
-h1{font-size:2.2rem;margin:.4rem 0;color:#f7931a}
-p{font-size:1.1rem}
-ul{display:inline-block;text-align:left;font-size:1.05rem}
-a{color:#ffd36b}
-.links{margin-top:2.5rem;font-size:.95rem;color:#9aa5c4}
-img{width:140px;height:140px}
+:root{--bg:#0b1020;--panel:#121a33;--line:#24305a;--orange:#f7931a;--gold:#ffd36b;--blue:#5ec8ff;--green:#7cfc9a;--text:#e6e9f2;--grey:#9aa5c4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;color:var(--text);background:var(--bg);overflow-x:hidden}
+a{color:var(--gold)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 .4rem;line-height:1.15}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.lead{color:var(--grey);font-size:1.1rem;max-width:560px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;text-align:center;
+  background:radial-gradient(ellipse at 50% 30%,rgba(247,147,26,.25),transparent 60%),
+             linear-gradient(180deg,rgba(11,16,32,.55),rgba(11,16,32,.92) 75%,var(--bg)),
+             url(img/world_map.jpg) center/cover no-repeat;overflow:hidden}
+.hero .wrap{position:relative;z-index:2;padding-top:40px;padding-bottom:60px}
+.logo{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 40px rgba(247,147,26,.45);animation:bob 3.5s ease-in-out infinite}
+h1{font-size:clamp(2.6rem,8vw,4.6rem);margin:.5rem 0 .2rem;line-height:1;font-weight:900;
+  background:linear-gradient(180deg,#fff3c4,var(--gold) 45%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #7a3e00)}
+.tagline{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:700;margin:.4rem 0 1.6rem}
+.tagline span{color:var(--gold)}
+.btn{display:inline-block;padding:16px 30px;border-radius:16px;font-weight:800;font-size:1.1rem;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn-main{background:linear-gradient(180deg,#ffb347,var(--orange));color:#1b0f00;box-shadow:0 6px 0 #9a5200,0 12px 30px rgba(247,147,26,.4)}
+.btn-main:hover{transform:translateY(-2px)}
+.btn-main:active{transform:translateY(4px);box-shadow:0 2px 0 #9a5200}
+.btn-ghost{color:var(--text);border:2px solid var(--line);margin-left:10px;background:rgba(18,26,51,.6)}
+.btn-ghost:hover{border-color:var(--gold)}
+.soon{margin-top:1rem;color:var(--grey);font-size:.95rem}
+
+/* rising coins behind the hero */
+.rise{position:absolute;inset:0;z-index:1;pointer-events:none}
+.rise img{position:absolute;bottom:-90px;width:56px;opacity:.85;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+
+/* ---------- tap toy ---------- */
+.tap{padding:70px 0;text-align:center}
+.toy{display:inline-flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--orange);border-radius:24px;padding:28px 40px;margin-top:22px;position:relative;user-select:none}
+.toy button{background:none;border:0;padding:0;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.toy button img{width:150px;height:150px;display:block;transition:transform .08s;filter:drop-shadow(0 8px 18px rgba(255,211,107,.45))}
+.toy button:active img{transform:scale(.9)}
+.count{font-size:2.4rem;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.count small{font-size:1rem;color:var(--grey);font-weight:600}
+.pop{position:absolute;font-weight:900;color:var(--green);font-size:1.4rem;pointer-events:none;animation:pop .8s ease-out forwards;text-shadow:0 2px 0 #0b3d1a}
+@keyframes pop{to{transform:translateY(-70px);opacity:0}}
+.toymsg{color:var(--grey);min-height:1.5em;font-weight:600}
+
+/* ---------- empire ladder ---------- */
+.empire{padding:70px 0;background:linear-gradient(180deg,var(--bg),#0f1730 50%,var(--bg))}
+.ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:28px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 8px 12px;text-align:center;transition:transform .2s,border-color .2s}
+.step:hover{transform:translateY(-6px);border-color:var(--gold)}
+.step img{width:100%;max-width:96px;aspect-ratio:1}
+.step b{display:block;font-size:.95rem}
+.step span{color:var(--grey);font-size:.8rem}
+.step.big{border-color:var(--orange);box-shadow:0 0 30px rgba(247,147,26,.25)}
+
+/* ---------- features ---------- */
+.features{padding:70px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:28px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:24px;display:flex;gap:18px;align-items:flex-start;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--blue)}
+.card img{width:76px;height:76px;flex:none}
+.card h3{margin:0 0 .3rem;font-size:1.25rem}
+.card p{margin:0;color:var(--grey)}
+.map-card{grid-column:1/-1;padding:0;overflow:hidden;display:block;position:relative;min-height:260px;
+  background:linear-gradient(90deg,rgba(11,16,32,.95),rgba(11,16,32,.55) 55%,rgba(11,16,32,.1)),url(img/world_map.jpg) center/cover}
+.map-card .in{padding:30px;max-width:460px}
+.map-card h3{font-size:1.6rem}
+.map-card p{color:#c9d1e8}
+
+/* ---------- numbers ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.stat{text-align:center;padding:20px 10px;border-radius:18px;background:rgba(94,200,255,.07);border:2px solid rgba(94,200,255,.2)}
+.stat b{display:block;font-size:2rem;color:var(--blue);font-weight:900}
+.stat span{color:var(--grey);font-size:.9rem}
+
+/* ---------- call to action ---------- */
+.cta{padding:80px 0;text-align:center}
+.cta .box{background:radial-gradient(ellipse at top,rgba(247,147,26,.25),transparent 70%),var(--panel);border:3px solid var(--orange);border-radius:28px;padding:44px 24px}
+.cta img{width:90px}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;text-align:center;color:var(--grey);font-size:.9rem}
+footer a{margin:0 8px}
+.note{font-size:.82rem;margin-top:10px}
+
+@media (max-width:760px){
+  .ladder{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .btn-ghost{margin:12px 0 0}
+  .card{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rise{display:none}
+}
 </style></head><body>
-<img src="icon.png" alt="Coin Rise Clicker icon">
-<h1>Coin Rise Clicker</h1>
-<p>A crypto-miner clicker game for Android. Everything in the game is play money.</p>
-<ul>
-<li>Tap the rising coins and upgrade your mining</li>
-<li>Claim and upgrade mine sites on a shared world map</li>
-<li>Battle other players in the Arena and win rare drops</li>
-<li>Climb the leaderboards and grow your empire</li>
-</ul>
-<p>Coming soon to Google Play. Questions? <a href="mailto:coinriseclicker@gmail.com">coinriseclicker@gmail.com</a></p>
-<p class="links"><a href="privacy.html">Privacy policy</a> &middot; <a href="terms.html">Terms of Service</a> &middot; <a href="delete-account.html">Delete your account</a></p>
+
+<header class="hero">
+  <div class="rise" id="rise" aria-hidden="true"></div>
+  <div class="wrap">
+    <img class="logo" src="icon.png" alt="Coin Rise Clicker icon">
+    <h1>Coin Rise Clicker</h1>
+    <p class="tagline">Tap. Mine. <span>Conquer the map.</span></p>
+    <a class="btn btn-main" href="#join">Get early access</a>
+    <a class="btn btn-ghost" href="#tap">Try a tap</a>
+    <p class="soon">Coming soon to Google Play &middot; Free to play &middot; No ads</p>
+  </div>
+</header>
+
+<section class="tap" id="tap">
+  <div class="wrap">
+    <div class="kicker">It starts with one tap</div>
+    <h2>Go on, tap the coin</h2>
+    <p class="lead" style="margin:0 auto">Coins rise up the screen. Tap them to cash in, then upgrade your rigs so they mine for you.</p>
+    <div class="toy" id="toy">
+      <button id="coin" aria-label="Tap the golden coin"><img src="img/coin_golden.png" alt=""></button>
+      <div class="count"><span id="n">0</span> <small>coins</small></div>
+      <div class="toymsg" id="msg">Tap tap tap!</div>
+    </div>
+  </div>
+</section>
+
+<section class="empire">
+  <div class="wrap">
+    <div class="kicker">Build your empire</div>
+    <h2>From a shack to a megaplex</h2>
+    <p class="lead">Claim land, build mine sites and level them up. Merge sixteen squares into one giant block for the biggest buildings in the game.</p>
+    <div class="ladder">
+      <div class="step"><img src="img/site_0.png" alt=""><b>Outpost</b><span>Where it begins</span></div>
+      <div class="step"><img src="img/site_1.png" alt=""><b>Mining Rig</b><span>Picking up speed</span></div>
+      <div class="step"><img src="img/site_2.png" alt=""><b>Mining Farm</b><span>Serious hash</span></div>
+      <div class="step"><img src="img/site_3.png" alt=""><b>Data Center</b><span>Big league</span></div>
+      <div class="step"><img src="img/site_4.png" alt=""><b>Hash Citadel</b><span>4x4 blocks only</span></div>
+      <div class="step big"><img src="img/site_5.png" alt=""><b>Crypto Megaplex</b><span>The top of the world</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="wrap">
+    <div class="kicker">What's inside</div>
+    <h2>More than a clicker</h2>
+    <div class="grid">
+      <div class="card map-card"><div class="in">
+        <h3>&#127758; One shared world map</h3>
+        <p>Every player builds on the same endless map. Grab the best squares before someone else does, collect Land Credits and watch your corner of the world grow.</p>
+      </div></div>
+      <div class="card"><img src="img/arena_shield.png" alt="">
+        <div><h3>&#9876;&#65039; Battle in the Arena</h3><p>Fight other players for Land Credits and gems. Every win rolls for rare drops, and lucky streaks chain into more.</p></div></div>
+      <div class="card"><img src="img/golden_surge.png" alt="">
+        <div><h3>&#10024; Hunt golden coins</h3><p>Golden coins pop up out of nowhere. Catch them for big bonuses, then fire up a Golden Surge for even more.</p></div></div>
+      <div class="card"><img src="img/gem.png" alt="">
+        <div><h3>&#128142; Shop, boosts and loot</h3><p>Spend gems on Coin Boosts, Speedups, Arena Shields and more. Use them at the right moment to race ahead.</p></div></div>
+      <div class="card"><img src="img/coin_speedup.png" alt="">
+        <div><h3>&#127942; Skills, streaks and leaderboards</h3><p>A huge skill tree, daily reward streaks, achievements and leaderboards. Ascend, come back stronger and climb.</p></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>1,000</b><span>player levels</span></div>
+      <div class="stat"><b>6</b><span>building tiers</span></div>
+      <div class="stat"><b>&infin;</b><span>world map</span></div>
+      <div class="stat"><b>0</b><span>ads</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="join">
+  <div class="wrap"><div class="box">
+    <img src="img/coin_golden.png" alt="">
+    <h2>Be one of the first miners</h2>
+    <p class="lead" style="margin:0 auto 1.4rem">Coin Rise Clicker is in testing on Google Play right now. Want in early? Send us a message and we'll add you to the test.</p>
+    <a class="btn btn-main" href="mailto:coinriseclicker@gmail.com?subject=Coin%20Rise%20Clicker%20early%20access">Email us for early access</a>
+    <p class="soon">coinriseclicker@gmail.com</p>
+  </div></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="privacy.html">Privacy policy</a> &middot; <a href="terms.html">Terms of Service</a> &middot; <a href="delete-account.html">Delete your account</a>
+    <p class="note">Coin Rise Clicker is a game. Coins, Land Credits, gems and items are play money: they aren't real cryptocurrency and can't be cashed out.</p>
+  </div>
+</footer>
+
+<script>
+// coins drifting up behind the title
+(function(){
+  var box=document.getElementById('rise');
+  var pics=['img/coin_golden.png','img/gem.png','img/coin_golden.png'];
+  for(var i=0;i<14;i++){
+    var im=document.createElement('img');
+    im.src=pics[i%pics.length];im.alt='';
+    im.style.width=(28+Math.random()*44)+'px';
+    im.style.left=(Math.random()*96)+'%';
+    im.style.animationDuration=(9+Math.random()*10)+'s';
+    im.style.animationDelay=(-Math.random()*18)+'s';
+    im.style.opacity=(.35+Math.random()*.5).toFixed(2);
+    box.appendChild(im);
+  }
+})();
+// the little tap toy
+(function(){
+  var n=0,per=1,coin=document.getElementById('coin'),out=document.getElementById('n'),msg=document.getElementById('msg'),toy=document.getElementById('toy');
+  var goals=[[10,'Nice! Upgrade unlocked: +2 per tap',2],[50,'Mining Rig online: +5 per tap',5],[200,'Data Center built: +10 per tap',10],[1000,'You\'re a natural. The real game is way bigger!',25]];
+  coin.addEventListener('click',function(e){
+    n+=per;out.textContent=n.toLocaleString();
+    var p=document.createElement('div');p.className='pop';p.textContent='+'+per;
+    var r=toy.getBoundingClientRect();
+    var x=e.clientX||r.left+r.width/2, y=e.clientY||r.top+90;
+    p.style.left=(x-r.left-14+(Math.random()*30-15))+'px';
+    p.style.top=(y-r.top-20)+'px';
+    toy.appendChild(p);setTimeout(function(){p.remove();},800);
+    while(goals.length&&n>=goals[0][0]){msg.textContent=goals[0][1];per=goals[0][2];goals.shift();}
+  });
+})();
+</script>
 </body></html>
